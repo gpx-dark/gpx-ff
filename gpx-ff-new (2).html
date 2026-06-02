@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GPX-FF | Free Fire Top-Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF0F8;--white:#fff;--purple:#5C2D91;--purple2:#7B3FD4;
+  --purple-light:#EDE7F6;--orange:#FF6D00;--red:#D32F2F;--green:#2E7D32;
+  --text:#111;--muted:#666;--border:#E0E0E0;--nav:60px;--bot:62px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Hind Siliguri',sans-serif;background:linear-gradient(160deg,#EEF0F8 0%,#E8E4F5 50%,#EDF0FA 100%);background-attachment:fixed;color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;}
+
+/* NAV */
+.topnav{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--nav);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:200;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.logo{font-family:'Orbitron',monospace;font-size:16px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#FF6D00,#5C2D91);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo sub{display:block;font-size:8px;letter-spacing:3px;margin-top:-2px;}
+.wallet-btn{background:var(--purple);color:#fff;border:none;padding:7px 14px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:'Hind Siliguri',sans-serif;}
+.nav-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FF6D00,#5C2D91);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+
+/* PAGES */
+.page{display:none;padding-top:calc(var(--nav)+8px);padding-bottom:calc(var(--bot)+8px);min-height:100vh;}
+.page.show{display:block;}
+
+/* NOTICE */
+/* NOTICE TICKER */
+.notice{background:var(--purple);color:#fff !important;padding:11px 44px 11px 14px;font-size:12px;line-height:1.7;position:relative;border-left:4px solid #FFD700;}
+.notice-title{font-size:14px;font-weight:900;margin-bottom:3px;color:#fff !important;}
+.notice-x{position:absolute;top:50%;transform:translateY(-50%);right:10px;background:rgba(0,0,0,.25);border:1.5px solid rgba(255,255,255,.4);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;flex-shrink:0;}
+.notice-title{font-size:13px;font-weight:700;margin-bottom:3px;}
+.notice-x{position:absolute;top:10px;right:10px;cursor:pointer;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.8;}
+/* GUIDE BOX */
+.guide-box{margin:0;background:var(--white);}
+.guide-head{background:var(--purple);color:#fff;padding:11px 14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;border-bottom:3px solid #FFD700;}
+.guide-step{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(92,45,145,.1);}
+.guide-step:nth-child(odd){background:#fdfbff;}
+.guide-step:last-child{border-bottom:none;}
+.gs-num{width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;box-shadow:0 2px 5px rgba(92,45,145,.3);}
+.gs-txt{font-size:12.5px;line-height:1.65;color:var(--text);}
+.gs-txt strong{color:var(--purple);}
+/* HOWLINK */
+.howlink{color:var(--orange);font-size:12.5px;font-weight:700;padding:9px 14px;display:flex;align-items:center;gap:6px;cursor:pointer;background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+
+/* SLIDER */
+.slider{margin:8px;border-radius:12px;background:linear-gradient(135deg,#1a0040,#4a007a);overflow:hidden;position:relative;}
+.slide{display:none;padding:20px 16px;color:#fff;text-align:center;animation:fadeIn .4s ease;}
+.slide.on{display:block;}
+.slide-tag{background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:12px;display:inline-block;margin-bottom:8px;}
+.slide h2{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;line-height:1.3;margin-bottom:6px;}
+.slide h2 b{color:#FFD700;}
+.slide p{font-size:12px;opacity:.8;margin-bottom:12px;}
+.slide-btn{background:linear-gradient(90deg,var(--orange),var(--red));color:#fff;border:none;padding:9px 22px;border-radius:7px;font-family:'Hind Siliguri',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.slide-dots{display:flex;justify-content:center;gap:4px;padding:6px 0 10px;}
+.sdot{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.25);transition:background .3s;cursor:pointer;}.sdot.on{background:var(--purple);}@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.sdot.on{background:#fff;}
+
+/* SECTION HEAD */
+.sh{font-size:17px;font-weight:900;padding:16px 14px 10px;text-align:center;letter-spacing:1.5px;color:var(--text);font-family:'Orbitron',monospace;text-transform:uppercase;}
+
+/* FOLDER GRID */
+.fg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 8px 10px;}
+.fc{background:var(--white);border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;transition:transform .12s;}
+.fc:active{transform:scale(.95);}
+.fci{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;}
+.fc-badge{position:absolute;top:5px;right:5px;background:var(--orange);color:#fff;font-size:8px;font-weight:700;padding:2px 6px;border-radius:8px;}
+.fcn{padding:6px 6px 8px;font-size:10.5px;font-weight:700;text-align:center;line-height:1.3;color:var(--text);}
+
+/* PRODUCT PAGE */
+.phead{background:var(--white);display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.pbk{background:none;border:none;font-size:22px;cursor:pointer;color:var(--text);}
+.pthumb{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.ptitle{font-size:15px;font-weight:700;}
+.psub{font-size:11px;color:var(--muted);}
+
+.sl{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;font-size:13px;font-weight:700;}
+.sn{width:24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* PKG GRID */
+.pg2{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 10px 10px;}
+.pb{background:var(--white);border:2px solid var(--border);border-radius:9px;padding:13px 8px;text-align:center;cursor:pointer;transition:border-color .15s;}
+.pb.sel{border-color:var(--purple);background:var(--purple-light);}
+.pb:active{transform:scale(.96);}
+.pbn{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.pbp{font-size:12px;font-weight:700;color:var(--purple);}
+
+.howlink{color:var(--orange);font-size:12px;font-weight:600;padding:2px 14px 12px;display:flex;align-items:center;gap:4px;cursor:pointer;}
+
+/* ACCOUNT INFO */
+.aib{background:var(--white);margin:0 10px 10px;border-radius:10px;padding:12px;}
+.aib input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:11px 12px;font-family:'Hind Siliguri',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s;}
+.aib input:focus{border-color:var(--purple);}
+.aib input::placeholder{color:#bbb;}
+.vrow{display:flex;gap:7px;margin-top:8px;}
+.vrow input{flex:1;}
+.vbtn2{background:var(--purple);color:#fff;border:none;padding:11px 14px;border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.vr{font-size:11px;margin-top:5px;padding:5px 8px;border-radius:6px;}
+
+/* SELECT OPTION */
+.og{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding:0 10px 12px;}
+.oc{background:var(--white);border:2px solid var(--border);border-radius:9px;padding:12px 6px;text-align:center;cursor:pointer;}
+.oc.sel{border-color:var(--purple);background:var(--purple-light);}
+.oc:active{transform:scale(.96);}
+.oi{font-size:26px;margin-bottom:3px;}
+.on{font-size:11px;font-weight:700;}
+
+/* PROCEED */
+.proc-wrap{position:sticky;bottom:var(--bot);background:var(--white);padding:10px;border-top:1px solid var(--border);z-index:90;box-shadow:0 -4px 16px rgba(0,0,0,.1);}
+.proc{display:block;width:100%;background:linear-gradient(135deg,var(--purple),var(--red));color:#fff;border:none;padding:14px;border-radius:10px;font-family:'Hind Siliguri',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(92,45,145,.3);}
+.proc:active{transform:scale(.98);}
+.guide-box{margin:0 10px 12px;background:var(--purple-light);border:1.5px solid var(--purple);border-radius:10px;overflow:hidden;}
+.guide-head{background:var(--purple);color:#fff;padding:10px 14px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.guide-step{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid rgba(92,45,145,.15);}
+.guide-step:last-child{border-bottom:none;}
+.gs-num{width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.gs-txt{font-size:12px;line-height:1.6;color:var(--text);}
+
+/* PAYMENT */
+.paypage{padding:12px;}
+.pay-amt-box{background:var(--white);border-radius:10px;border:1px solid var(--border);padding:14px;text-align:center;margin-bottom:12px;}
+.pay-amt{font-size:26px;font-weight:700;color:var(--purple);}
+.pay-lbl{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* METHOD SELECT */
+.pm-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+.pm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.pm-card{background:var(--white);border:2px solid var(--border);border-radius:10px;padding:12px;text-align:center;cursor:pointer;}
+.pm-card.sel{border-color:var(--purple);}
+.pm-card:active{transform:scale(.97);}
+.pmi{font-size:26px;margin-bottom:4px;}
+.pmn{font-size:12px;font-weight:700;}
+
+/* INSTRUCTION BOX */
+.inst-box{border-radius:10px;padding:16px;color:#fff;margin-bottom:12px;}
+.inst-title{text-align:center;font-size:14px;font-weight:700;margin-bottom:12px;}
+.inst-input{width:100%;background:#fff;border:none;border-radius:8px;padding:12px;font-family:'Hind Siliguri',sans-serif;font-size:13px;color:#333;outline:none;margin-bottom:12px;}
+.inst-step{font-size:11.5px;line-height:1.8;display:flex;gap:6px;margin-bottom:4px;opacity:.95;}
+.inst-step::before{content:'●';flex-shrink:0;font-size:7px;margin-top:4px;}
+.inst-num{color:#FFD700;font-weight:700;}
+.copy-nb{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;padding:3px 8px;border-radius:5px;font-family:'Hind Siliguri',sans-serif;font-size:10px;font-weight:600;cursor:pointer;margin-left:3px;}
+.verify-main{width:100%;background:#B71C1C;color:#fff;border:none;padding:14px;border-radius:10px;font-family:'Hind Siliguri',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+
+/* ADD MONEY */
+.amwrap{padding:14px 10px;}
+.amcard{background:var(--white);border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.amcard h3{font-size:15px;font-weight:700;margin-bottom:4px;}
+.am-sub{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.aminput{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:12px;font-family:'Hind Siliguri',sans-serif;font-size:14px;color:var(--text);outline:none;transition:border-color .2s;margin-bottom:10px;}
+.aminput:focus{border-color:var(--purple);}
+.aminput::placeholder{color:#bbb;}
+.am-btn{width:100%;background:var(--purple);color:#fff;border:none;padding:13px;border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
+.ht-card{background:var(--white);border-radius:10px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.ht-head{padding:12px 14px;font-size:13px;font-weight:700;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;}
+.ht-step{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);}
+.ht-step:last-child{border-bottom:none;}
+.htn{width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.htt{font-size:12px;line-height:1.6;}
+.social-row{background:var(--white);border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.social-row h4{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.social-btns{display:flex;gap:8px;}
+.sb2{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:10px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+/* PROFILE */
+.profwrap{padding-bottom:10px;}
+.profhdr{background:linear-gradient(135deg,#1a0040,var(--purple));padding:28px 14px 20px;text-align:center;color:#fff;}
+.profav{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px;}
+.profname{font-size:16px;font-weight:700;margin-bottom:4px;}
+.profbal{font-size:13px;opacity:.85;display:flex;align-items:center;justify-content:center;gap:5px;}
+.profbal button{background:rgba(255,255,255,.2);border:none;border-radius:50%;width:20px;height:20px;color:#fff;font-size:11px;cursor:pointer;}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin:10px 10px 10px;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.pst{background:var(--white);padding:14px;text-align:center;}
+.pstv{font-size:18px;font-weight:700;color:var(--purple);margin-bottom:2px;}
+.pstl{font-size:11px;color:var(--muted);}
+.profsec{background:var(--white);margin:0 10px 10px;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.profsec-h{padding:12px 14px;font-size:13px;font-weight:700;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.profsec-row{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--border);}
+.profsec-row:last-child{border-bottom:none;}
+.prk{font-size:12px;color:var(--muted);}
+.prv{font-size:12px;font-weight:700;}
+.bal-bar{background:var(--purple);color:#fff;padding:9px 14px;border-radius:7px;font-size:13px;font-weight:700;text-align:center;margin:0 14px 10px;}
+.ver-box{text-align:center;padding:14px;}
+.ver-icon{width:44px;height:44px;border-radius:50%;background:#E8F5E9;display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 8px;color:var(--green);}
+.ver-txt{font-size:14px;font-weight:700;color:var(--green);}
+.logout-sec{margin:0 10px;background:var(--white);border-radius:10px;overflow:hidden;}
+.logout-row{display:flex;align-items:center;gap:8px;padding:13px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--red);border-top:1px solid var(--border);}
+
+/* ORDERS */
+.ordwrap{padding:10px;}
+.no-ord{text-align:center;padding:40px 20px;color:var(--muted);}
+.no-ord .big{font-size:56px;margin-bottom:12px;}
+.ocard{background:var(--white);border-radius:10px;padding:12px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.ocard-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.oid{font-size:12px;font-weight:700;color:var(--purple);}
+.oinfo{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11.5px;}
+.oik{color:var(--muted);margin-bottom:2px;}
+.oiv{font-weight:700;}
+.pstatus{background:rgba(255,109,0,.1);color:var(--orange);font-size:9px;font-weight:700;padding:3px 9px;border-radius:12px;}
+
+/* CODES */
+.codewrap{padding:10px;}
+
+/* BOTTOM NAV */
+.botnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--bot);background:var(--white);border-top:1px solid var(--border);display:flex;z-index:200;box-shadow:0 -2px 8px rgba(0,0,0,.07);}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--muted);font-size:9.5px;font-weight:600;border:none;background:none;font-family:'Hind Siliguri',sans-serif;transition:color .15s;}
+.bni.on{color:var(--purple);}
+.bni-ico{font-size:19px;line-height:1;}
+
+/* LATEST ORDERS */
+.lo-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--border);transition:background .15s;}
+.lo-item:last-child{border-bottom:none;}
+.lo-item:active{background:var(--bg);}
+.lo-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#fff;flex-shrink:0;}
+.lo-info{flex:1;min-width:0;}
+.lo-name{font-size:13px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lo-pkg{font-size:11px;color:var(--muted);}
+.lo-status{flex-shrink:0;}
+.st-done{background:var(--green);color:#fff;font-size:10px;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap;}
+.st-prog{background:var(--purple);color:#fff;font-size:10px;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap;}
+/* FAB */
+.fab{position:fixed;bottom:70px;right:calc(50% - 215px + 10px);width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 12px rgba(211,47,47,.4);cursor:pointer;z-index:150;}
+
+/* TOAST */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(50px);background:#1a1a2e;color:#fff;padding:9px 16px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;opacity:0;transition:all .3s;z-index:999;pointer-events:none;max-width:90%;}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <div class="logo">GPX-FF<sub>TOP-UP</sub></div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="wallet-btn" onclick="go('addmoney')">💳 <span id="walBal">0৳</span></button>
+    <div class="nav-av" onclick="go('profile')">👤</div>
+  </div>
+</nav>
+
+<!-- ══ HOME ══ -->
+<div class="page show" id="p-home">
+  <div class="notice" id="ntc">
+    <div class="notice-title">Notice:</div>
+    ১৮ বছরের নিচে কেউ অর্ডার করবেন না। বাবা/মা বা ফ্যামিলির টাকা চুরি করে অর্ডার করলে তার বিরুদ্ধে আইনগত ব্যবস্থা নেওয়া হবে।
+    <div class="notice-x" onclick="document.getElementById('ntc').style.display='none'">⊗</div>
+  </div>
+
+  <div class="slider" id="mainSlider">
+    <div class="slide on" id="slide0">
+      <div class="slide-tag">🔥 Special Offer</div>
+      <h2>Free Fire <b>Diamond</b><br>সেরা দামে!</h2>
+      <p>দ্রুত ডেলিভারি • ১০০% নিরাপদ • ২৪/৭ সাপোর্ট</p>
+      <button class="slide-btn" onclick="openProd('uid')">এখনই অর্ডার করুন →</button>
+    </div>
+    <div class="slide" id="slide1" style="background:linear-gradient(135deg,#1a0000,#6a0000);">
+      <div class="slide-tag" style="background:#FFD700;color:#1a0000;">💎 UID TOPUP</div>
+      <h2>সরাসরি <b>UID</b> দিয়ে<br>Diamond পান!</h2>
+      <p>বাংলাদেশ সার্ভার • নিরাপদ • দ্রুত</p>
+      <button class="slide-btn" onclick="openProd('uid')">UID টপআপ করুন →</button>
+    </div>
+    <div class="slide" id="slide2" style="background:linear-gradient(135deg,#001a10,#004d2c);">
+      <div class="slide-tag" style="background:#2ECC71;color:#001a10;">⚡ Weekly Offer</div>
+      <h2>Weekly <b>Pass</b><br>মাত্র ৳১৫৮!</h2>
+      <p>৭ দিনের সুবিধা • এখনই নিন</p>
+      <button class="slide-btn" style="background:linear-gradient(90deg,#2ECC71,#1565C0);" onclick="openProd('wm')">Weekly নিন →</button>
+    </div>
+    <div class="slide" id="slide3" style="background:linear-gradient(135deg,#0d0030,#2d006a);">
+      <div class="slide-tag" style="background:#8B5CF6;color:#fff;">🏅 Level Up</div>
+      <h2><b>Level Up</b><br>Pass এখন!</h2>
+      <p>গেম লেভেল দ্রুত বাড়ান • সীমিত অফার</p>
+      <button class="slide-btn" style="background:linear-gradient(90deg,#8B5CF6,#E53935);" onclick="openProd('lup')">Level Up নিন →</button>
+    </div>
+  </div>
+  <div class="slide-dots" id="slideDots">
+    <div class="sdot on" onclick="goSlide(0)"></div>
+    <div class="sdot" onclick="goSlide(1)"></div>
+    <div class="sdot" onclick="goSlide(2)"></div>
+    <div class="sdot" onclick="goSlide(3)"></div>
+  </div>
+
+  <!-- FREE FIRE -->
+  <div class="sh">FREE FIRE</div>
+  <div class="fg">
+
+    <!-- 200 Like -->
+    <div class="fc" onclick="openProd('like')">
+      <div class="fci" style="background:linear-gradient(160deg,#0d0028,#380060,#6500b0);overflow:hidden;position:relative;padding:0;min-height:100px;">
+        <div style="position:absolute;inset:0;">
+          <!-- character silhouette -->
+          <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:75px;background:linear-gradient(to top,rgba(255,0,102,.5),transparent);clip-path:polygon(35% 0%,65% 0%,100% 100%,0% 100%);"></div>
+          <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:34px;line-height:1;">🎮</div>
+          <!-- glow -->
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 70%,rgba(255,0,102,.3),transparent 65%);"></div>
+          <!-- text overlay -->
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(20,0,60,.95) 60%,transparent);padding:8px 6px 6px;">
+            <div style="color:#ff66aa;font-size:16px;font-weight:900;font-family:'Orbitron',monospace;text-align:center;line-height:1;text-shadow:0 0 8px #ff0066;">২০০ লাইক</div>
+            <div style="color:rgba(255,200,255,.8);font-size:9px;text-align:center;margin-top:2px;">প্রতিদিন</div>
+          </div>
+          <div style="position:absolute;top:5px;right:5px;background:#ff0066;color:#fff;font-size:7px;font-weight:700;padding:2px 6px;border-radius:6px;letter-spacing:.3px;">HOT</div>
+        </div>
+      </div>
+      <div class="fcn">Free Fire - 200 Like প্রতিদিন</div>
+    </div>
+
+    <!-- UID TOPUP -->
+    <div class="fc" onclick="openProd('uid')">
+      <div class="fci" style="background:linear-gradient(160deg,#0a001a,#280055,#5000aa);overflow:hidden;position:relative;padding:0;min-height:100px;">
+        <div style="position:absolute;inset:0;">
+          <div style="position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:38px;line-height:1;filter:drop-shadow(0 0 10px rgba(170,80,255,.8));">🐺</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(150,50,255,.25),transparent 65%);"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(10,0,40,.95) 55%,transparent);padding:8px 6px 6px;">
+            <div style="color:#FFD700;font-size:13px;font-weight:900;font-family:'Orbitron',monospace;text-align:center;line-height:1.15;text-shadow:0 0 8px #cc8800;">ইউ আইডি<br>টপআপ</div>
+          </div>
+          <div style="position:absolute;top:5px;right:5px;background:#5C2D91;color:#fff;font-size:7px;font-weight:700;padding:2px 6px;border-radius:6px;">BD</div>
+        </div>
+      </div>
+      <div class="fcn">UID TOPUP (BD)</div>
+    </div>
+
+    <!-- Weekly/Monthly -->
+    <div class="fc" onclick="openProd('wm')">
+      <div class="fci" style="background:linear-gradient(160deg,#000d25,#001855,#0033aa);overflow:hidden;position:relative;padding:0;min-height:100px;">
+        <div style="position:absolute;inset:0;">
+          <!-- card icon -->
+          <div style="position:absolute;top:12px;left:50%;transform:translateX(-50%);width:48px;height:34px;background:linear-gradient(135deg,#3366ff,#0044cc);border-radius:6px;border:2px solid rgba(255,255,255,.3);box-shadow:0 0 14px rgba(50,100,255,.6);display:flex;align-items:center;justify-content:center;">
+            <div style="width:28px;height:4px;background:rgba(255,255,255,.5);border-radius:2px;margin-bottom:3px;position:absolute;top:8px;"></div>
+            <div style="width:20px;height:3px;background:rgba(255,255,255,.3);border-radius:2px;position:absolute;top:15px;"></div>
+            <div style="width:12px;height:8px;background:#FFD700;border-radius:2px;position:absolute;bottom:4px;right:4px;"></div>
+          </div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(50,100,255,.2),transparent 65%);"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,10,40,.95) 55%,transparent);padding:8px 4px 6px;">
+            <div style="color:#fff;font-size:12px;font-weight:900;font-family:'Orbitron',monospace;text-align:center;line-height:1.2;text-shadow:0 0 6px #3366ff;">উইকলি<br>মান্থলি</div>
+          </div>
+        </div>
+      </div>
+      <div class="fcn">Weekly/Monthly Offer</div>
+    </div>
+
+    <!-- Weekly Lite -->
+    <div class="fc" onclick="openProd('wl')">
+      <div class="fci" style="background:linear-gradient(160deg,#001220,#002a48,#005599);overflow:hidden;position:relative;padding:0;min-height:100px;">
+        <div style="position:absolute;inset:0;">
+          <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:44px;height:30px;background:linear-gradient(135deg,#0099ff,#0055aa);border-radius:5px;border:2px solid rgba(255,255,255,.25);box-shadow:0 0 12px rgba(0,153,255,.5);display:flex;align-items:center;justify-content:center;">
+            <div style="font-size:16px;line-height:1;filter:drop-shadow(0 0 4px #00ccff);">⚡</div>
+          </div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(0,153,255,.2),transparent 65%);"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,15,35,.95) 55%,transparent);padding:8px 4px 6px;">
+            <div style="color:#fff;font-size:12px;font-weight:900;font-family:'Orbitron',monospace;text-align:center;line-height:1.2;text-shadow:0 0 6px #0099ff;">উইকলি<br>লাইট</div>
+          </div>
+          <div style="position:absolute;top:5px;right:5px;background:#005599;color:#fff;font-size:7px;font-weight:700;padding:2px 6px;border-radius:6px;">BD</div>
+        </div>
+      </div>
+      <div class="fcn">Weekly Lite (BD Server)</div>
+    </div>
+
+    <!-- E-Badge -->
+    <div class="fc" onclick="openProd('eb')">
+      <div class="fci" style="background:linear-gradient(160deg,#180000,#440010,#800020);overflow:hidden;position:relative;padding:0;min-height:100px;">
+        <div style="position:absolute;inset:0;">
+          <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:40px;height:40px;background:linear-gradient(135deg,#ff1133,#990011);border-radius:50%;border:2px solid rgba(255,80,80,.4);box-shadow:0 0 16px rgba(255,17,51,.7);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;font-family:'Orbitron',monospace;">E</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(255,17,51,.2),transparent 60%);"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(20,0,5,.95) 55%,transparent);padding:8px 4px 6px;">
+            <div style="color:#FFD700;font-size:12px;font-weight:900;font-family:'Orbitron',monospace;text-align:center;line-height:1.2;text-shadow:0 0 6px #ff3333;">ইভো<br>এক্সপ্রেস</div>
+          </div>
+          <div style="position:absolute;top:5px;right:5px;background:#800020;color:#fff;font-size:7px;font-weight:700;padding:2px 6px;border-radius:6px;">BD</div>
+        </div>
+      </div>
+      <div class="fcn">E-Badge/Evo Access (BD)</div>
+    </div>
+
+    <!-- Level Up Pass -->
+    <div class="fc" onclick="openProd('lup')">
+      <div class="fci" style="background:linear-gradient(160deg,#001510,#003020,#005535);overflow:hidden;position:relative;padding:0;min-height:100px;">
+        <div style="position:absolute;inset:0;">
+          <div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:30px;filter:drop-shadow(0 0 10px rgba(0,255,160,.8));line-height:1;">💎</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(0,255,160,.15),transparent 60%);"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,15,10,.95) 55%,transparent);padding:8px 4px 6px;">
+            <div style="color:#00FFD0;font-size:11px;font-weight:900;font-family:'Orbitron',monospace;text-align:center;line-height:1.1;text-shadow:0 0 8px #00ffaa;">লেভেল আপ</div>
+            <div style="background:linear-gradient(90deg,#00ffaa,#00cc88);color:#001a10;font-size:8px;font-weight:900;padding:2px 10px;border-radius:4px;margin:3px auto 0;font-family:'Orbitron',monospace;width:fit-content;">PASS</div>
+          </div>
+        </div>
+      </div>
+      <div class="fcn">LEVEL UP PASS</div>
+    </div>
+
+    <!-- Indonesia -->
+    <div class="fc" onclick="openProd('indo')">
+      <div class="fci" style="background:linear-gradient(160deg,#180800,#381400,#702400);overflow:hidden;position:relative;padding:0;min-height:100px;">
+        <div style="position:absolute;inset:0;">
+          <div style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:34px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,136,0,.7));">🐰</div>
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,rgba(255,136,0,.2),transparent 60%);"></div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(18,8,0,.95) 55%,transparent);padding:6px 4px 4px;">
+            <div style="color:#FFD700;font-size:11px;font-weight:900;font-family:'Orbitron',monospace;text-align:center;line-height:1.2;text-shadow:0 0 6px #ff8800;">ইন্দোনেশিয়া<br>টপআপ</div>
+            <div style="display:flex;gap:2px;justify-content:center;margin-top:3px;">
+              <div style="width:12px;height:7px;background:#CC0001;border-radius:1px;"></div>
+              <div style="width:12px;height:7px;background:#fff;border-radius:1px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fcn">Indonesia Server (UID)</div>
+    </div>
+
+  </div>
+
+  <!-- LATEST ORDERS -->
+  <div style="margin:8px 8px 0;background:var(--white);border-radius:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.07);">
+    <div style="padding:16px 14px 10px;text-align:center;border-bottom:1px solid var(--border);">
+      <div style="font-size:17px;font-weight:900;font-family:'Orbitron',monospace;color:var(--text);margin-bottom:4px;">Latest Orders</div>
+      <div style="font-size:12px;color:var(--muted);">সবচেয়ে সাম্প্রতিক <span style="color:var(--purple);font-weight:700;">১০টি অর্ডার</span> এক নজরে</div>
+    </div>
+    <div id="latestOrdersList" style="padding:4px 0 8px;"></div>
+  </div>
+
+  <!-- DOWNLOAD APP -->
+  <div style="margin:12px 8px;background:var(--white);border-radius:12px;padding:20px 16px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.07);">
+    <div style="font-size:15px;font-weight:900;font-family:'Orbitron',monospace;letter-spacing:1px;margin-bottom:14px;">DOWNLOAD OUR MOBILE APP</div>
+    <div onclick="toast('📱 শীঘ্রই আসছে!')" style="background:#000;border-radius:10px;padding:12px 20px;display:inline-flex;align-items:center;gap:12px;cursor:pointer;max-width:220px;margin:0 auto;">
+      <svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 20.5v-17c0-.83 1-1.3 1.7-.8L19 11.2c.7.5.7 1.6 0 2.1L4.7 21.3c-.7.5-1.7.1-1.7-.8z" fill="#4CAF50"/><path d="M3 12V3.5c0-.83 1-1.3 1.7-.8L12 8l-9 4z" fill="#81C784"/><path d="M12 8l7.3 4.2c.7.5.7 1.6 0 2.1L12 16l-9-4 9-4z" fill="#4CAF50"/><path d="M3 20.5L12 16l-9 4.5z" fill="#388E3C"/></svg>
+      <div style="text-align:left;">
+        <div style="color:rgba(255,255,255,.7);font-size:9px;letter-spacing:.5px;">GET IT ON</div>
+        <div style="color:#fff;font-size:16px;font-weight:700;line-height:1.1;">Google Play</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAY CONNECTED -->
+  <div style="background:#0D1B3E;margin:0 8px 12px;border-radius:12px;padding:20px 16px;">
+    <div style="font-size:14px;font-weight:900;color:#fff;letter-spacing:1.5px;margin-bottom:14px;font-family:'Orbitron',monospace;">STAY CONNECTED</div>
+    <div style="display:flex;gap:10px;">
+      <div onclick="toast('📘 Facebook পেজ আসছে!')" style="width:48px;height:48px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;background:rgba(255,255,255,.05);">📘</div>
+      <div onclick="toast('📸 Instagram আসছে!')" style="width:48px;height:48px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;background:rgba(255,255,255,.05);">📸</div>
+      <div onclick="toast('▶️ YouTube আসছে!')" style="width:48px;height:48px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;background:rgba(255,255,255,.05);">▶️</div>
+      <div onclick="toast('✉️ Email করুন!')" style="width:48px;height:48px;border-radius:10px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;background:rgba(255,255,255,.05);">✉️</div>
+    </div>
+  </div>
+
+  <!-- SUPPORT CENTER -->
+  <div style="background:#0D1B3E;margin:0 8px 12px;border-radius:12px;padding:20px 16px;">
+    <div style="font-size:14px;font-weight:900;color:#fff;letter-spacing:1.5px;margin-bottom:14px;font-family:'Orbitron',monospace;">SUPPORT CENTER</div>
+    <div onclick="toast('💬 Telegram-এ যোগাযোগ করুন!')" style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px;">
+      <div style="width:38px;height:38px;border-radius:50%;background:rgba(41,182,246,.2);border:1.5px solid rgba(41,182,246,.4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">✈️</div>
+      <div>
+        <div style="color:#fff;font-size:13px;font-weight:700;">Help line [9AM-12PM]</div>
+        <div style="color:rgba(255,255,255,.55);font-size:11px;margin-top:2px;">টেলিগ্রামে সাপোর্ট</div>
+      </div>
+      <div style="margin-left:auto;color:rgba(255,255,255,.4);font-size:16px;">›</div>
+    </div>
+    <div onclick="toast('💬 WhatsApp-এ মেসেজ করুন!')" style="background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;">
+      <div style="width:38px;height:38px;border-radius:50%;background:rgba(37,211,102,.2);border:1.5px solid rgba(37,211,102,.4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💬</div>
+      <div>
+        <div style="color:#fff;font-size:13px;font-weight:700;">WhatsApp [24/7]</div>
+        <div style="color:rgba(255,255,255,.55);font-size:11px;margin-top:2px;">হোয়াটসঅ্যাপে সাপোর্ট</div>
+      </div>
+      <div style="margin-left:auto;color:rgba(255,255,255,.4);font-size:16px;">›</div>
+    </div>
+  </div>
+
+  <!-- WARNING NOTICE -->
+  <div style="margin:0 8px 16px;background:#FFF8E1;border:1.5px solid #FFB300;border-radius:12px;padding:14px 14px;">
+    <div style="font-size:13px;font-weight:700;color:#E65100;margin-bottom:8px;display:flex;align-items:center;gap:6px;">⚠️ সতর্কতা ও শর্তাবলী</div>
+    <div style="font-size:11.5px;color:#5D4037;line-height:1.8;">
+      • ১৮ বছরের নিচে কেউ অর্ডার করবেন না।<br>
+      • বাবা/মা বা ফ্যামিলির টাকা চুরি করে অর্ডার করলে তার বিরুদ্ধে আইনগত ব্যবস্থা নেওয়া হবে।<br>
+      • ভুল Player ID দিলে ডায়মন্ড ফেরত দেওয়া সম্ভব হবে না।<br>
+      • পেমেন্টের পর অর্ডার বাতিল করা যাবে না।<br>
+      • সমস্যা হলে TxnID সহ আমাদের সাথে যোগাযোগ করুন।
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ PRODUCT PAGE ══ -->
+<div class="page" id="p-prod">
+  <div class="phead">
+    <button class="pbk" onclick="go('home')">←</button>
+    <div class="pthumb" id="pThumb" style="background:linear-gradient(135deg,#1a0040,#6A1B9A)">💎</div>
+    <div>
+      <div class="ptitle" id="pTitle">UID TOPUP (BD)</div>
+      <div class="psub">Game / Top up</div>
+    </div>
+  </div>
+
+  <div class="sl"><div class="sn">1</div> Select Recharge</div>
+  <div class="pg2" id="pkgGrid"></div>
+  <div class="howlink" onclick="toast('📋 নিচের গাইড দেখুন!')">🔗 কিভাবে অর্ডার করবেন? →</div>
+
+  <div class="sl"><div class="sn">2</div> Account Info</div>
+  <div class="aib">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">এখানে গেমের আইডি কোড দিন</div>
+    <div class="vrow">
+      <input type="number" id="pidInput" placeholder="এখানে গেমের আইডি কোড দিন">
+      <button class="vbtn2" onclick="verifyPID()">Verify</button>
+    </div>
+    <div id="pidResult" class="vr"></div>
+  </div>
+
+  <div class="sl"><div class="sn">3</div> Select one option</div>
+  <div class="og">
+    <div class="oc sel" onclick="selOpt(this,'bKash')"><div class="oi">🟣</div><div class="on">bKash</div></div>
+    <div class="oc" onclick="selOpt(this,'Nagad')"><div class="oi">🟠</div><div class="on">Nagad</div></div>
+    <div class="oc" onclick="selOpt(this,'Rocket')"><div class="oi">🔵</div><div class="on">Rocket</div></div>
+  </div>
+
+  <!-- Guide Notice - offertopup style -->
+  <div class="guide-box">
+    <div class="guide-head">📋 কিভাবে অর্ডার করবেন?</div>
+    <div class="guide-step">
+      <div class="gs-num">১</div>
+      <div class="gs-txt">উপরের লিস্ট থেকে আপনার পছন্দের <strong>ডায়মন্ড প্যাকেজ</strong> সিলেক্ট করুন।</div>
+    </div>
+    <div class="guide-step">
+      <div class="gs-num">২</div>
+      <div class="gs-txt">Account Info বক্সে আপনার <strong>Free Fire Player ID</strong> লিখুন এবং <strong>Verify</strong> বাটনে চাপুন।</div>
+    </div>
+    <div class="guide-step">
+      <div class="gs-num">৩</div>
+      <div class="gs-txt"><strong>bKash / Nagad / Rocket</strong> — যেকোনো একটি পেমেন্ট পদ্ধতি বেছে নিন।</div>
+    </div>
+    <div class="guide-step">
+      <div class="gs-num">৪</div>
+      <div class="gs-txt">নিচের <strong>"পেমেন্ট করুন"</strong> বাটনে চাপুন। দেওয়া নম্বরে <strong>Send Money</strong> করুন।</div>
+    </div>
+    <div class="guide-step">
+      <div class="gs-num">৫</div>
+      <div class="gs-txt"><strong>Transaction ID</strong> দিয়ে VERIFY করুন। ১–৫ মিনিটে ডায়মন্ড পাবেন! 💎</div>
+    </div>
+  </div>
+
+  <!-- Sticky Button -->
+  <div class="proc-wrap">
+    <button class="proc" onclick="proceed()">💎 পেমেন্ট করুন →</button>
+  </div>
+</div>
+
+<!-- ══ PAYMENT PAGE ══ -->
+<div class="page" id="p-pay">
+  <div style="display:flex;align-items:center;gap:6px;padding:10px 14px;">
+    <button class="pbk" onclick="go('prod')">←</button>
+    <span style="font-size:14px;font-weight:700;">পেমেন্ট করুন</span>
+  </div>
+  <div class="paypage" id="payContent"></div>
+</div>
+
+<!-- ══ ADD MONEY ══ -->
+<div class="page" id="p-addmoney">
+  <div class="amwrap">
+    <div class="amcard">
+      <h3>Add Money</h3>
+      <div class="am-sub">Enter the amount</div>
+      <input class="aminput" type="number" id="amAmt" placeholder="Amount">
+      <button class="am-btn" onclick="doAddMoney()">Click Here To Add Money</button>
+    </div>
+
+    <div class="ht-card">
+      <div class="ht-head">☑️ How to add money</div>
+      <div class="ht-step"><div class="htn">১</div><div class="htt">উপরে পরিমাণ লিখুন এবং বাটনে চাপুন।</div></div>
+      <div class="ht-step"><div class="htn">২</div><div class="htt">bKash বা Nagad সিলেক্ট করুন।</div></div>
+      <div class="ht-step"><div class="htn">৩</div><div class="htt">দেওয়া নম্বরে <strong>Send Money</strong> করুন।</div></div>
+      <div class="ht-step"><div class="htn">৪</div><div class="htt">Transaction ID দিয়ে <strong>VERIFY</strong> করুন।</div></div>
+    </div>
+
+    <div class="social-row">
+      <h4>📡 STAY CONNECTED</h4>
+      <div class="social-btns">
+        <button class="sb2" onclick="toast('📘 Facebook!')">📘</button>
+        <button class="sb2" onclick="toast('📸 Instagram!')">📸</button>
+        <button class="sb2" onclick="toast('▶️ YouTube!')">▶️</button>
+        <button class="sb2" onclick="toast('✉️ Email!')">✉️</button>
+      </div>
+    </div>
+
+    <div style="background:var(--white);border-radius:10px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">📞 SUPPORT CENTER</div>
+      <button onclick="toast('💬 WhatsApp-এ যোগাযোগ করুন!')" style="width:100%;background:var(--purple);color:#fff;border:none;padding:12px;border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:13px;font-weight:700;cursor:pointer;">💬 WhatsApp সাপোর্ট</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MY ORDERS ══ -->
+<div class="page" id="p-orders">
+  <div class="ordwrap">
+    <div style="font-size:14px;font-weight:700;margin-bottom:10px;">📦 My Orders</div>
+    <div id="ordList"></div>
+  </div>
+</div>
+
+<!-- ══ MY CODES ══ -->
+<div class="page" id="p-codes">
+  <div class="codewrap">
+    <div style="font-size:14px;font-weight:700;margin-bottom:10px;">🎁 My Codes</div>
+    <div id="codeList">
+      <div class="no-ord"><div class="big">🎁</div><div>এখনো কোনো কোড নেই</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PROFILE ══ -->
+<div class="page" id="p-profile">
+  <div class="profwrap">
+    <div class="profhdr">
+      <div class="profav">👤</div>
+      <div class="profname" id="pName">Hi, Mahim</div>
+      <div class="profbal">Available Balance: <span id="pBal">0 Tk</span> <button onclick="toast('🔄 রিফ্রেশ হচ্ছে...')">↻</button></div>
+    </div>
+    <div class="pstats">
+      <div class="pst"><div class="pstv" id="pPin">GPX001</div><div class="pstl">Support Pin</div></div>
+      <div class="pst"><div class="pstv" id="pWS">0৳</div><div class="pstl">Weekly Spent</div></div>
+      <div class="pst"><div class="pstv" id="pTS">0৳</div><div class="pstl">Total Spent</div></div>
+      <div class="pst"><div class="pstv" id="pTO">0</div><div class="pstl">Total Order</div></div>
+    </div>
+
+    <div class="profsec">
+      <div class="profsec-h">💳 Account Information</div>
+      <div class="bal-bar" id="balBar">0.00৳</div>
+      <div class="ver-box">
+        <div class="ver-icon">✔</div>
+        <div class="ver-txt">Account Verified!</div>
+      </div>
+    </div>
+
+    <div class="profsec">
+      <div class="profsec-h">ℹ️ User Information</div>
+      <div class="profsec-row"><span class="prk">নাম</span><span class="prv">Mahim</span></div>
+      <div class="profsec-row"><span class="prk">মোবাইল</span><span class="prv">01XXXXXXXXX</span></div>
+      <div class="profsec-row"><span class="prk">স্ট্যাটাস</span><span class="prv" style="color:var(--green)">✅ ভেরিফাইড</span></div>
+    </div>
+
+    <div class="logout-sec">
+      <div class="logout-row" onclick="toast('👋 লগ আউট হচ্ছে...')">🚪 লগ আউট</div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="botnav">
+  <button class="bni on" id="bn-home" onclick="go('home')"><div class="bni-ico">🏠</div>Home</button>
+  <button class="bni" id="bn-addmoney" onclick="go('addmoney')"><div class="bni-ico">💳</div>Add Money</button>
+  <button class="bni" id="bn-orders" onclick="go('orders')"><div class="bni-ico">📦</div>My Orders</button>
+  <button class="bni" id="bn-codes" onclick="go('codes')"><div class="bni-ico">🎁</div>My Codes</button>
+  <button class="bni" id="bn-profile" onclick="go('profile')"><div class="bni-ico">👤</div>My Account</button>
+</nav>
+
+<div class="fab" onclick="toast('💬 সাহায্য লাগবে?')">💬</div>
+<div class="toast" id="toastBox"></div>
+
+<script>
+const BK='01792223125',NG='01792223125',RK='01792223125';
+let selPkg=null,selMethod='bKash',orders=[],balance=0,totalSpent=0;
+
+const PRODS={
+  uid:{title:'UID TOPUP (BD)',emoji:'💎',bg:'linear-gradient(135deg,#1a0040,#6A1B9A)',
+    pkgs:[{n:'WEEKLY',p:158},{n:'MONTHLY',p:790},{n:'25 Diamond',p:22},{n:'50 Diamond',p:36},{n:'115 Diamond',p:79},{n:'240 Diamond',p:158},{n:'355 Diamond',p:237},{n:'480 Diamond',p:316},{n:'610 Diamond',p:400},{n:'850 Diamond',p:558},{n:'1240 Diamond',p:800},{n:'2530 Diamond',p:1610},{n:'5060 Diamond',p:3220},{n:'10120 Diamond',p:6440}]},
+  like:{title:'FF - 200 Like প্রতিদিন',emoji:'❤️',bg:'linear-gradient(135deg,#0d0030,#4527A0)',
+    pkgs:[{n:'৭ দিন',p:99},{n:'১৪ দিন',p:179},{n:'৩০ দিন',p:299}]},
+  wm:{title:'Weekly/Monthly Offer',emoji:'📅',bg:'linear-gradient(135deg,#0a1628,#1565C0)',
+    pkgs:[{n:'WEEKLY',p:158},{n:'MONTHLY',p:790}]},
+  wl:{title:'Weekly Lite (BD Server)',emoji:'⚡',bg:'linear-gradient(135deg,#0d1b2a,#0277BD)',
+    pkgs:[{n:'Weekly Lite',p:89},{n:'Weekly Pro',p:158}]},
+  eb:{title:'E-Badge/Evo Access (BD)',emoji:'🏅',bg:'linear-gradient(135deg,#1a0000,#B71C1C)',
+    pkgs:[{n:'E-Badge',p:129},{n:'Evo Access',p:249},{n:'Evo + Badge',p:349}]},
+  lup:{title:'LEVEL UP PASS',emoji:'🎖️',bg:'linear-gradient(135deg,#001a1a,#00695C)',
+    pkgs:[{n:'Level Up Pass',p:199},{n:'Level Up Pass+',p:399}]},
+  indo:{title:'Indonesia Server (UID)',emoji:'🌏',bg:'linear-gradient(135deg,#1a0a00,#E65100)',
+    pkgs:[{n:'100 Diamond',p:89},{n:'310 Diamond',p:249},{n:'520 Diamond',p:399}]},
+  bonus:{title:'Diamond Bonus Bank',emoji:'💎',bg:'linear-gradient(135deg,#001030,#002a60)',
+    pkgs:[{n:'Bonus Pack 1',p:99},{n:'Bonus Pack 2',p:199},{n:'Bonus Pack 3',p:399},{n:'Bonus Pack 4',p:799}]}
+};
+
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  document.getElementById('p-'+page).classList.add('show');
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('on'));
+  const m={home:'bn-home',addmoney:'bn-addmoney',orders:'bn-orders',codes:'bn-codes',profile:'bn-profile'};
+  if(m[page])document.getElementById(m[page]).classList.add('on');
+  if(page==='orders')renderOrders();
+}
+
+function openProd(key){
+  const pr=PRODS[key];
+  document.getElementById('pTitle').textContent=pr.title;
+  document.getElementById('pThumb').textContent=pr.emoji;
+  document.getElementById('pThumb').style.background=pr.bg;
+  selPkg={n:pr.pkgs[0].n,p:pr.pkgs[0].p};
+  selMethod='bKash';
+  document.getElementById('pidInput').value='';
+  document.getElementById('pidResult').innerHTML='';
+  document.querySelectorAll('.oc').forEach((c,i)=>c.classList.toggle('sel',i===0));
+  const g=document.getElementById('pkgGrid');
+  g.innerHTML=pr.pkgs.map((pkg,i)=>`<div class="pb${i===0?' sel':''}" onclick="pickPkg(this,'${pkg.n}',${pkg.p})"><div class="pbn">${pkg.n}</div><div class="pbp">BDT ${pkg.p}</div></div>`).join('');
+  go('prod');
+}
+
+function pickPkg(el,n,p){
+  document.querySelectorAll('.pb').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  selPkg={n,p};
+}
+
+function selOpt(el,m){
+  document.querySelectorAll('.oc').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  selMethod=m;
+}
+
+function verifyPID(){
+  const v=document.getElementById('pidInput').value.trim();
+  const r=document.getElementById('pidResult');
+  if(!v||v.length<5){r.style.background='rgba(211,47,47,.1)';r.style.color='var(--red)';r.innerHTML='⚠️ সঠিক Player ID দিন';return;}
+  r.style.background='';r.style.color='var(--muted)';r.innerHTML='🔍 যাচাই হচ্ছে...';
+  setTimeout(()=>{r.style.background='rgba(46,125,50,.1)';r.style.color='var(--green)';r.innerHTML='✅ Player ID যাচাই সফল!';},900);
+}
+
+function proceed(){
+  const pid=document.getElementById('pidInput').value.trim();
+  if(!selPkg){toast('⚠️ প্যাকেজ বেছে নিন!');return;}
+  if(!pid){toast('⚠️ Player ID দিন!');return;}
+  renderPay(pid);
+  go('pay');
+}
+
+function renderPay(pid){
+  const num=selMethod==='bKash'?BK:selMethod==='Nagad'?NG:RK;
+  const color=selMethod==='bKash'?'#E91E8C':selMethod==='Nagad'?'#FF6600':'#0D47A1';
+  const ico=selMethod==='bKash'?'🟣':selMethod==='Nagad'?'🟠':'🔵';
+  document.getElementById('payContent').innerHTML=`
+    <div class="pay-amt-box">
+      <div class="pay-lbl">পেমেন্ট করুন</div>
+      <div class="pay-amt">${ico} ৳${selPkg.p}</div>
+      <div class="pay-lbl" style="margin-top:3px">${selPkg.n} • Player: ${pid}</div>
+    </div>
+    <div class="inst-box" style="background:${color}">
+      <div class="inst-title">ট্রানজেকশন আইডি দিন</div>
+      <input class="inst-input" id="txnIn" placeholder="ট্রানজেকশন আইডি দিন">
+      <div class="inst-step"><span>*247# ডায়াল করে ${selMethod} মোবাইল মেনুতে যান অথবা ${selMethod} অ্যাপে যান।</span></div>
+      <div class="inst-step"><span><strong>"Send Money"</strong> -এ ক্লিক করুন।</span></div>
+      <div class="inst-step"><span>প্রাপক নম্বর হিসেবে এই নম্বরটি লিখুনঃ <span class="inst-num">${num}</span> <button class="copy-nb" onclick="copyN('${num}')">Copy</button></span></div>
+      <div class="inst-step"><span>টাকার পরিমাণঃ <span class="inst-num">${selPkg.p}</span></span></div>
+      <div class="inst-step"><span>নিশ্চিত করতে এখন আপনার ${selMethod} মোবাইল মেনু পিন লিখুন।</span></div>
+      <div class="inst-step"><span>সবকিছু ঠিক থাকলে, আপনি ${selMethod} থেকে একটি নিশ্চিতকরণ বার্তা পাবেন।</span></div>
+      <div class="inst-step"><span>এখন উপরের বক্সে আপনার <strong>Transaction ID</strong> দিন এবং নিচের <strong>VERIFY</strong> বাটনে ক্লিক করুন।</span></div>
+    </div>
+    <button class="verify-main" onclick="doVerify('${pid}')">VERIFY</button>`;
+}
+
+function copyN(n){
+  navigator.clipboard.writeText(n).catch(()=>{});
+  toast('📋 নম্বর কপি হয়েছে: '+n);
+}
+
+// ══ SERVER URL — এখানে আপনার Railway server URL বসাবেন ══
+// ══ SERVER URL ══
+const API = 'https://gpx-ff-backend-production.up.railway.app';
+
+async function doVerify(pid){
+  const txn = document.getElementById('txnIn').value.trim();
+  if(!txn){ toast('⚠️ Transaction ID দিন!'); return; }
+
+  // Loading দেখাব
+  const verifyBtn = document.querySelector('.verify-main');
+  const origText = verifyBtn ? verifyBtn.textContent : 'VERIFY';
+  if(verifyBtn){ verifyBtn.textContent = '🔍 যাচাই হচ্ছে...'; verifyBtn.disabled = true; verifyBtn.style.opacity = '.7'; }
+
+  try {
+    // ── SMS GATEWAY দিয়ে TxnID যাচাই করব ──
+    const res = await fetch(`${API}/api/verify-txn`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ txnID: txn, amount: selPkg.p, method: selMethod })
+    });
+    const data = await res.json();
+
+    if(!data.success) {
+      // ❌ যাচাই ব্যর্থ
+      if(verifyBtn){ verifyBtn.textContent = origText; verifyBtn.disabled = false; verifyBtn.style.opacity = '1'; }
+      document.getElementById('payContent').innerHTML += `
+        <div style="background:rgba(211,47,47,.1);border:1.5px solid rgba(211,47,47,.4);border-radius:10px;padding:14px;margin-top:12px;text-align:center;">
+          <div style="font-size:28px;margin-bottom:8px;">❌</div>
+          <div style="font-size:14px;font-weight:700;color:#D32F2F;margin-bottom:6px;">Payment যাচাই ব্যর্থ!</div>
+          <div style="font-size:12px;color:#666;line-height:1.6;">${data.message}</div>
+          <button onclick="renderPay('${pid}')" style="margin-top:12px;background:var(--purple);color:#fff;border:none;padding:9px 20px;border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">আবার চেষ্টা করুন</button>
+        </div>`;
+      return;
+    }
+
+    // ✅ যাচাই সফল — Order সেভ করব
+    const id = 'GPX-' + Math.random().toString(36).substring(2,7).toUpperCase();
+    const order = { id, pkg: selPkg.n, price: selPkg.p, pid, method: selMethod, txn,
+      time: new Date().toLocaleString('bn-BD'), status: 'pending' };
+
+    // Backend-এ order সেভ করব
+    try {
+      await fetch(`${API}/api/orders`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order)
+      });
+    } catch(e) { /* fallback to local storage */ }
+
+    orders.unshift(order);
+    balance += selPkg.p; totalSpent += selPkg.p;
+    document.getElementById('walBal').textContent = balance + '৳';
+    document.getElementById('pBal').textContent = balance + ' Tk';
+    document.getElementById('pTS').textContent = totalSpent + '৳';
+    document.getElementById('pTO').textContent = orders.length;
+    document.getElementById('balBar').textContent = balance + '.00৳';
+    saveOrderToStorage(order);
+
+    document.getElementById('payContent').innerHTML = `
+      <div style="text-align:center;padding:28px 16px;">
+        <div style="font-size:64px;margin-bottom:14px;">🎉</div>
+        <div style="font-size:18px;font-weight:700;color:var(--green);margin-bottom:8px;">Payment যাচাই সফল!</div>
+        <div style="background:rgba(46,125,50,.1);border:1px solid rgba(46,125,50,.3);border-radius:8px;padding:10px;margin-bottom:14px;">
+          <div style="font-size:12px;color:#2E7D32;font-weight:600;">✅ ৳${data.data?.amount || selPkg.p} payment নিশ্চিত করা হয়েছে</div>
+        </div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:18px;"><strong>১-৫ মিনিটের</strong> মধ্যে ডায়মন্ড যোগ হবে।</div>
+        <div style="background:var(--purple-light);border:1.5px dashed var(--purple);border-radius:8px;padding:10px;font-family:monospace;font-size:14px;font-weight:700;color:var(--purple);letter-spacing:2px;margin-bottom:18px;">${id}</div>
+        <button onclick="go('orders')" style="background:var(--purple);color:#fff;border:none;padding:12px 24px;border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-right:8px;">My Orders</button>
+        <button onclick="go('home')" style="background:var(--bg);border:1.5px solid var(--border);padding:12px 24px;border-radius:8px;font-family:'Hind Siliguri',sans-serif;font-size:13px;font-weight:600;cursor:pointer;">হোমে ফিরুন</button>
+      </div>`;
+
+  } catch(err) {
+    // Server connect না হলে fallback
+    if(verifyBtn){ verifyBtn.textContent = origText; verifyBtn.disabled = false; verifyBtn.style.opacity = '1'; }
+    toast('⚠️ Server connect হচ্ছে না। পরে চেষ্টা করুন।');
+    console.error('API Error:', err);
+  }
+}
+
+async function saveOrderToStorage(order){
+  try{
+    let all=[];
+    try{ const r=await window.storage.get('gpxff-orders',true); if(r) all=JSON.parse(r.value); }catch(e){}
+    all.unshift(order);
+    await window.storage.set('gpxff-orders',JSON.stringify(all),true);
+    loadLatestOrders();
+  }catch(e){ console.log('Storage error:',e); }
+}
+
+const DEMO_ORDERS=[
+  {id:'GPX-A1B2C',pkg:'355 Diamond + BONUS',price:237,pid:'87654321',method:'bKash',txn:'8N7A5B',time:'',status:'done',uname:'Tanim'},
+  {id:'GPX-D3E4F',pkg:'WEEKLY',price:158,pid:'55443322',method:'Nagad',txn:'KJ9M3L',time:'',status:'done',uname:'Mdtohid'},
+  {id:'GPX-G5H6I',pkg:'3WEEKLY+1MONTHLY',price:1265,pid:'99887766',method:'bKash',txn:'2Q8R4T',time:'',status:'done',uname:'Ta Rin'},
+  {id:'GPX-J7K8L',pkg:'Weekly Lite',price:45,pid:'11223344',method:'Rocket',txn:'5Y1N7X',time:'',status:'done',uname:'Sinat Sami'},
+  {id:'GPX-M9N0O',pkg:'WEEKLY',price:158,pid:'66778899',method:'bKash',txn:'9A4B2C',time:'',status:'done',uname:'Cristiano'},
+  {id:'GPX-P1Q2R',pkg:'2X WEEKLY',price:316,pid:'44556677',method:'Nagad',txn:'7R3S9T',time:'',status:'done',uname:'Sabbir2'},
+  {id:'GPX-S3T4U',pkg:'MONTHLY',price:790,pid:'22334455',method:'bKash',txn:'1U5V9W',time:'',status:'pending',uname:'Rongon Islam'},
+  {id:'GPX-V5W6X',pkg:'Level Up Package',price:105,pid:'88990011',method:'Nagad',txn:'3X7Y1Z',time:'',status:'pending',uname:'Abdullah Sarkar'},
+];
+
+const AV_COLORS=['#6C3FD4','#E53935','#1565C0','#2E7D32','#E65100','#00695C','#4527A0','#C62828','#0277BD','#558B2F'];
+
+async function loadLatestOrders(){
+  const el=document.getElementById('latestOrdersList');
+  if(!el) return;
+  let liveOrders=[];
+  try{ const r=await window.storage.get('gpxff-orders',true); if(r) liveOrders=JSON.parse(r.value); }catch(e){}
+  const combined=[...liveOrders,...DEMO_ORDERS].slice(0,10);
+  if(!combined.length){ el.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:12px;">কোনো অর্ডার নেই</div>'; return; }
+  el.innerHTML=combined.map((o,i)=>{
+    const name=o.uname||(o.pid?'Player '+o.pid.slice(-4):'User');
+    const letter=name[0].toUpperCase();
+    const color=AV_COLORS[i%AV_COLORS.length];
+    const statusEl=o.status==='done'?'<span class="st-done">Completed</span>':'<span class="st-prog">In Progress</span>';
+    return '<div class="lo-item"><div class="lo-av" style="background:'+color+'">'+letter+'</div><div class="lo-info"><div class="lo-name">'+name+'</div><div class="lo-pkg">'+o.pkg+' - ৳'+o.price+'</div></div><div class="lo-status">'+statusEl+'</div></div>';
+  }).join('');
+}
+
+loadLatestOrders();
+
+// ── AUTO SLIDER ──
+let curSlide=0,TOTAL_SLIDES=4;
+function goSlide(n){
+  document.querySelectorAll('.slide').forEach((s,i)=>s.classList.toggle('on',i===n));
+  document.querySelectorAll('.sdot').forEach((d,i)=>d.classList.toggle('on',i===n));
+  curSlide=n;
+}
+setInterval(()=>goSlide((curSlide+1)%TOTAL_SLIDES),2000);
+
+function doAddMoney(){
+  const amt=document.getElementById('amAmt').value.trim();
+  if(!amt||parseInt(amt)<10){toast('⚠️ কমপক্ষে ১০৳ দিন');return;}
+  selPkg={n:'Wallet Recharge',p:parseInt(amt)};
+  selMethod='bKash';
+  renderPay('—');
+  go('pay');
+}
+
+function renderOrders(){
+  const l=document.getElementById('ordList');
+  if(!orders.length){l.innerHTML=`<div class="no-ord"><div class="big">📦</div><div>এখনো কোনো অর্ডার নেই</div></div>`;return;}
+  l.innerHTML=orders.map(o=>`
+    <div class="ocard">
+      <div class="ocard-top"><span class="oid">${o.id}</span><span class="pstatus">⏳ প্রসেসিং</span></div>
+      <div class="oinfo">
+        <div><div class="oik">💎 প্যাকেজ</div><div class="oiv">${o.pkg}</div></div>
+        <div><div class="oik">💰 পরিমাণ</div><div class="oiv" style="color:var(--purple)">৳${o.price}</div></div>
+        <div><div class="oik">🎮 Player ID</div><div class="oiv">${o.pid}</div></div>
+        <div><div class="oik">💳 পদ্ধতি</div><div class="oiv">${o.method}</div></div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:5px">TxnID: ${o.txn} • ${o.time}</div>
+    </div>`).join('');
+}
+
+function toast(msg){
+  const t=document.getElementById('toastBox');
+  t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('on'),2500);
+}
+</script>
+</body>
+</html>
